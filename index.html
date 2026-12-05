@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>가톨릭 기도문 · 연도(위령기도) 모음</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap');
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', Georgia, serif;
+    }
+    .theme-paper { background-color: #FBF9F5; color: #292524; }
+    .theme-paper .card-surface { background-color: #FFFFFF; border-color: #E7E5E4; }
+    .theme-paper .muted-surface { background-color: #F5F2EC; border-color: #E7E5E4; }
+    .theme-paper .muted-text { color: #78716C; }
+
+    .theme-night { background-color: #18181B; color: #F4F4F5; }
+    .theme-night .card-surface { background-color: #27272A; border-color: #3F3F46; }
+    .theme-night .muted-surface { background-color: #1F1F23; border-color: #3F3F46; }
+    .theme-night .muted-text { color: #A1A1AA; }
+
+    .prayer-size-1 { font-size: 1rem; line-height: 1.75; }
+    .prayer-size-2 { font-size: 1.18rem; line-height: 1.85; }
+    .prayer-size-3 { font-size: 1.38rem; line-height: 1.95; }
+    .prayer-size-4 { font-size: 1.6rem; line-height: 2.0; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col theme-paper">
+
+  <!-- Header -->
+  <header class="card-surface border-b sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#6B2D38] text-white flex items-center justify-center font-serif-kr font-bold text-lg shadow-sm">✠</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">가톨릭 기도문 · 연도(위령기도)</h1>
+          <p class="text-xs muted-text">큰 글씨 · 야간 모드 · 나만의 기도문 추가</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Font Size Controls -->
+        <div class="flex items-center muted-surface rounded-lg p-0.5 border" role="group" aria-label="글자 크기">
+          <button type="button" data-size="1" class="size-btn px-2 py-1 text-xs rounded-md font-medium">가</button>
+          <button type="button" data-size="2" class="size-btn px-2 py-1 text-sm rounded-md font-medium">가+</button>
+          <button type="button" data-size="3" class="size-btn px-2 py-1 text-base rounded-md font-semibold">가++</button>
+          <button type="button" data-size="4" class="size-btn px-2 py-1 text-base rounded-md font-bold">가+++</button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button type="button" id="themeToggleBtn" class="px-2.5 py-1.5 rounded-lg border muted-surface text-xs font-semibold transition">
+          🌙 야간 모드
+        </button>
+
+        <!-- Add Custom Prayer -->
+        <button type="button" id="openAddPrayerBtn" class="px-3 py-1.5 rounded-lg bg-[#6B2D38] hover:bg-[#522029] text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+          + 기도문 추가
+        </button>
+      </div>
+    </div>
+
+    <!-- Category & Search Bar -->
+    <div class="max-w-5xl mx-auto px-4 pb-3 flex flex-col sm:flex-row gap-2.5">
+      <div class="flex flex-wrap gap-1.5" id="categoryFilterBar">
+        <!-- Rendered by JS -->
+      </div>
+      <div class="flex-1 flex items-center gap-2">
+        <input type="text" id="prayerSearchInput" placeholder="기도문 제목이나 구절 검색 (예: 연도, 시편 129, 삼종, 평화)..." class="w-full px-3.5 py-1.5 rounded-xl border card-surface text-sm focus:outline-none focus:ring-2 focus:ring-[#6B2D38]/30" />
+        <a href="https://maria.catholic.or.kr/mi_pr/" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-xl border muted-surface text-xs font-semibold hover:opacity-80">굿뉴스 미사·기도서 ↗</a>
+      </div>
+    </div>
+    <div class="max-w-5xl mx-auto px-4 pb-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+      <span class="muted-text font-semibold mr-1">굿뉴스 바로가기:</span>
+      <a href="https://maria.catholic.or.kr/mi_pr/missa/missa.asp" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md border muted-surface hover:opacity-80">매일미사 ↗</a>
+      <a href="https://maria.catholic.or.kr/mi_pr/prayer/prayer.asp?pgubun=4" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md border muted-surface hover:opacity-80">성월기도 ↗</a>
+      <a href="https://maria.catholic.or.kr/mi_pr/prayer/prayer.asp?pgubun=5" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md border muted-surface hover:opacity-80">호칭기도 ↗</a>
+      <a href="https://maria.catholic.or.kr/mi_pr/prayer/prayer.asp?pgubun=7" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md border muted-surface hover:opacity-80">고해성사 ↗</a>
+      <a href="https://maria.catholic.or.kr/mi_pr/prayer/prayer.asp?pgubun=9" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md border muted-surface hover:opacity-80">십자가의 길 ↗</a>
+      <a href="https://maria.catholic.or.kr/mi_pr/prayer/prayer.asp?pgubun=11" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md border muted-surface hover:opacity-80">공소예절 ↗</a>
+    </div>
+  </header>
+
+  <!-- Main Layout: List + Reader -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 grid grid-cols-1 md:grid-cols-12 gap-4">
+
+    <!-- Left: Prayer List (4 cols) -->
+    <aside class="md:col-span-4 space-y-2.5">
+      <div id="prayerListContainer" class="space-y-2 max-h-[72vh] overflow-y-auto pr-1">
+        <!-- Rendered by JS -->
+      </div>
+    </aside>
+
+    <!-- Right: Comfortable Reader View (8 cols) -->
+    <section class="md:col-span-8">
+      <article id="prayerReaderCard" class="card-surface rounded-2xl border shadow-sm p-5 sm:p-7 space-y-5">
+        <!-- Rendered by JS -->
+      </article>
+    </section>
+
+  </main>
+
+  <!-- Modal: Add / Edit Custom Prayer -->
+  <div id="prayerModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white text-stone-900 rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="prayerModalTitle" class="text-base font-bold">새 기도문 추가</h3>
+        <button type="button" id="closePrayerModalBtn" class="text-stone-400 hover:text-stone-700 text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">기도문 제목</label>
+          <input type="text" id="modalPrayerTitle" placeholder="예: 가정을 위한 기도" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">분류</label>
+          <select id="modalPrayerCategory" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm">
+            <option value="나의 기도문">나의 기도문</option>
+            <option value="연도(위령기도)">연도(위령기도)</option>
+            <option value="주요 기도">주요 기도</option>
+            <option value="성모·묵주기도">성모·묵주기도</option>
+            <option value="여러 가지 기도">여러 가지 기도</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">기도문 내용</label>
+          <textarea id="modalPrayerBody" rows="7" placeholder="선창(○), 응창(●), 다함께(◎) 기호를 넣으시면 교송 형식으로 보기 좋게 표시됩니다." class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm leading-relaxed"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="cancelPrayerModalBtn" class="px-4 py-2 rounded-xl border border-stone-300 text-sm font-medium text-stone-700 hover:bg-stone-50">취소</button>
+        <button type="button" id="savePrayerModalBtn" class="px-4 py-2 rounded-xl bg-[#6B2D38] text-white text-sm font-semibold hover:bg-[#522029]">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED CATHOLIC PRAYERS & YEONDO (OFFICE FOR THE DEAD)
+    // =========================================================================
+    const BUILTIN_PRAYERS = [
+      {
+        id: 'yeondo-ps129',
+        title: '연도 · 시편 129(130)편 & 위령 마침기도',
+        category: '연도(위령기도)',
+        isYeondo: true,
+        text: [
+          '✠ 성부와 성자와 성령의 이름으로. ◎ 아멘.',
+          '',
+          '[시편 129(130)]',
+          '○ 깊은 구렁 속에서 주님께 부르짖사오니, 주님, 제 소리를 들어주소서.',
+          '● 제가 비는 소리를 귀여겨들으소서.',
+          '○ 주님께서 죄악을 헤아리신다면, 주님, 감당할 자 누구이리까.',
+          '● 오히려 용서하심이 주님께 있사와, 더더욱 당신을 섬기라 하시나이다.',
+          '○ 제 영혼이 주님을 기다리오며, 당신의 말씀을 기다리나이다.',
+          '● 파수꾼이 새벽을 기다리기보다, 제 영혼이 주님을 더 기다리나이다.',
+          '○ 파수꾼이 새벽을 기다리기보다, 이스라엘이 주님을 더 기다리나이다.',
+          '● 주님께는 자비가 있사옵고, 풍요로운 구속이 있음이오니,',
+          '○ 당신께서는 그 모든 죄악에서, 이스라엘을 구속하시리이다.',
+          '',
+          '╋ 주님, {NAME}에게 영원한 안식을 주소서.',
+          '◎ 영원한 빛을 그에게 비추소서.',
+          '',
+          '╋ 기도합시다.',
+          '사람을 창조하시고 믿는 이들을 구원하시는 하느님,',
+          '저희의 간절한 기도를 들으시어 주님을 섬기던 {NAME}의 죄를 용서하시고,',
+          '그들이 바라던 영원한 행복을 얻게 하소서.',
+          '우리 주 그리스도를 통하여 비나이다. ◎ 아멘.',
+          '',
+          '╋ 주님, {NAME}에게 영원한 안식을 주소서.',
+          '◎ 영원한 빛을 그에게 비추소서.',
+          '╋ {NAME}과 세상을 떠난 모든 이가 하느님의 자비로 평화의 안식을 얻게 하소서.',
+          '◎ 아멘.'
+        ].join('\n')
+      },
+      {
+        id: 'yeondo-ps50',
+        title: '연도 · 시편 50(51)편 (자비의 시편)',
+        category: '연도(위령기도)',
+        isYeondo: true,
+        text: [
+          '[시편 50(51), 3-21]',
+          '○ 하느님, 자비하시니 저를 불쌍히 여기소서.',
+          '● 애련함이 크오시니 저의 죄를 없이 하소서.',
+          '○ 제 잘못을 말끔히 씻어 주시고, 제 허물을 깨끗이 없애주소서.',
+          '● 저는 저의 죄를 알고 있사오며, 저의 죄 항상 제 앞에 있삽나이다.',
+          '○ 당신께, 오로지 당신께 죄를 얻었삽고, 당신의 눈앞에서 죄를 지었사오니,',
+          '● 판결하심 공정하고, 심판에 휘지 않으심이 드러나리이다.',
+          '○ 보소서, 저는 죄 중에 생겨났고, 제 어머니가 죄 중에 저를 배었나이다.',
+          '● 당신께서는 마음의 진실을 반기시니, 가슴 깊이 슬기를 제게 가르치시나이다.',
+          '○ 정화수의 채로써 제게 뿌려 주소서, 저는 곧 깨끗하여지리이다.',
+          '● 저를 씻어 주소서, 눈보다 더 희어지리이다.',
+          '○ 기쁨과 즐거움을 돌려주시어, 바수어진 뼈들이 춤추게 하소서.',
+          '● 저의 죄에서 당신 얼굴 돌이키시고, 저의 모든 허물을 없애주소서.',
+          '○ 하느님, 제 마음을 깨끗이 만드시고, 제 안에 굳센 정신을 새로 하소서.',
+          '● 당신의 면전에서 저를 내치지 마옵시고, 당신의 거룩한 얼을 거두지 마옵소서.',
+          '○ 당신 구원 그 기쁨을 제게 도로 주시고, 정성된 마음을 도로 굳혀주소서.',
+          '● 악인들에게 당신의 길을 가르치오리니, 죄인들이 당신께 돌아오리이다.',
+          '○ 하느님, 저를 구하시는 하느님, 피 흘린 죄벌에서 저를 구하소서.',
+          '● 제 혀가 당신 정의를 높이 일컬으오리다.',
+          '○ 주님, 제 입시울을 열어주소서, 제 입이 당신의 찬미 전하오리니,',
+          '● 제사는 당신께서 즐기지 않으시고, 번제를 드리어도 받지 아니하시리이다.',
+          '○ 하느님, 저의 제사는 통회의 정신, 하느님께서는 부서지고 낮추인 마음을 낮추 아니 보시나이다.',
+          '● 주님, 인자로이 시온을 돌보시고, 예루살렘의 성을 다시 쌓아주소서.',
+          '○ 법다운 제사와 제물과 번제를 그때에 받으시리니,',
+          '● 그때에는 사람들이 송아지들을 당신 제단 위에 바치리이다.',
+          '',
+          '╋ 주님, {NAME}에게 영원한 안식을 주소서.',
+          '◎ 영원한 빛을 그에게 비추소서.',
+          '╋ 주님, 저희의 기도를 들으소서.',
+          '◎ 또한 저희의 부르짖음이 주님께 이르게 하소서.'
+        ].join('\n')
+      },
+      {
+        id: 'yeondo-closing',
+        title: '연도 · 상황별 위령 마침기도 (상장·탈상·기일·명절)',
+        category: '연도(위령기도)',
+        isYeondo: true,
+        text: [
+          '[사망일부터 장례일까지]',
+          '╋ 기도합시다.',
+          '언제나 저희를 불쌍히 여기시어 너그러이 용서하시는 하느님,',
+          '이 세상을 떠난 {NAME}를(을) 기억하시어 사탄의 손에 넘기지 마시고,',
+          '거룩한 천사들에게 고향 낙원으로 데려가게 하소서.',
+          '{NAME}는(은) 세상에서 주님을 바라고 믿었사오니 지옥 벌을 면하고 영원한 기쁨을 얻게 하소서.',
+          '우리 주 그리스도를 통하여 비나이다. ◎ 아멘.',
+          '',
+          '[장례 후 탈상일까지]',
+          '╋ 기도합시다.',
+          '주님, 세상을 떠난 {NAME}를 생각하며 비오니,',
+          '주님의 성인들과 뽑힌 이들 반열에 들어 주님의 영원한 기쁨을 누리게 하소서.',
+          '우리 주 그리스도를 통하여 비나이다. ◎ 아멘.',
+          '',
+          '[기일(제사)에 바치는 기도]',
+          '╋ 기도합시다.',
+          '너그러우신 주 하느님, {NAME}의 기일에 천국 영광을 바라보며 비오니,',
+          '세상에 사는 저희가 주님의 말씀을 따라 살게 하소서.',
+          '우리 주 그리스도를 통하여 비나이다. ◎ 아멘.',
+          '',
+          '[설이나 한가위에 바치는 기도]',
+          '╋ 기도합시다.',
+          '주님, 세상을 떠난 조상들을 생각하며 비오니,',
+          '그들이 주님의 성인들과 뽑힌 이들 반열에 들어 주님의 영원한 기쁨을 누리게 하소서.',
+          '우리 주 그리스도를 통하여 비나이다. ◎ 아멘.',
+          '',
+          '[마침] (모두 무릎을 꿇고 주님의 기도·성모송 각 1번 후)',
+          '╋ 주님, {NAME}에게 영원한 안식을 주소서.',
+          '◎ 영원한 빛을 그에게 비추소서.',
+          '╋ {NAME}과 세상을 떠난 모든 이가 하느님의 자비로 평화의 안식을 얻게 하소서.',
+          '◎ 아멘.'
+        ].join('\n')
+      },
+      {
+        id: 'yeondo-parents',
+        title: '세상을 떠난 부모·형제·은인을 위한 기도',
+        category: '연도(위령기도)',
+        isYeondo: true,
+        text: [
+          '<세상을 떠난 부모를 위한 기도>',
+          '○ 주님, 주님께서는 부모를 효도로 공경하며 은혜를 갚으라 하셨나이다.',
+          '○ 세상을 떠난 {NAME}(아버지/어머니)를 생각하며 기도하오니,',
+          '세상에서 주님을 섬기고 주님의 가르침을 따랐던 {NAME}에게 자비를 베푸시어 영원한 행복을 누리게 하소서.',
+          '○ 또한 저희는 {NAME}를 생각하여 언제나 서로 화목하고 사랑하며 주님의 뜻에 따라 살아가게 하소서.',
+          '◎ 아멘.',
+          '',
+          '<세상을 떠난 형제, 친척, 친구, 은인을 위한 기도>',
+          '○ 사람의 구원을 기뻐하시는 하느님,',
+          '저희와 함께 주님을 섬기고 서로 사랑하며 구원의 길을 걸어온 저의 형제와 친척, 친구와 은인을 위하여 주님의 자비를 간구하오니,',
+          '저희 기도를 들으시고 그들이 주님의 나라에서 영원한 행복을 누리게 하소서.',
+          '◎ 아멘.'
+        ].join('\n')
+      },
+      {
+        id: 'basic-core',
+        title: '성호경 · 주님의 기도 · 성모송 · 영광송',
+        category: '주요 기도',
+        text: [
+          '[성호경]',
+          '<십자성호를 그으며>',
+          '성부와 성자와 성령의 이름으로. 아멘.',
+          '',
+          '[주님의 기도]',
+          '하늘에 계신 우리 아버지,',
+          '아버지의 이름이 거룩히 빛나시며',
+          '아버지의 나라가 오시며',
+          '아버지의 뜻이 하늘에서와 같이 땅에서도 이루어지소서!',
+          '오늘 저희에게 일용할 양식을 주시고',
+          '저희에게 잘못한 이를 저희가 용서하오니',
+          '저희 죄를 용서하시고',
+          '저희를 유혹에 빠지지 않게 하시고',
+          '악에서 구하소서. 아멘.',
+          '',
+          '[성모송]',
+          '은총이 가득하신 마리아님, 기뻐하소서!',
+          '주님께서 함께 계시니 여인 중에 복되시며',
+          '태중의 아들 예수님 또한 복되시나이다.',
+          '천주의 성모 마리아님,',
+          '이제와 저희 죽을 때에 저희 죄인을 위하여 빌어주소서. 아멘.',
+          '',
+          '[영광송]',
+          '<고개를 숙이며>',
+          '영광이 성부와 성자와 성령께',
+          '처음과 같이 이제와 항상 영원히. 아멘.'
+        ].join('\n')
+      },
+      {
+        id: 'apostles-creed',
+        title: '사도 신경',
+        category: '주요 기도',
+        text: [
+          '전능하신 천주 성부 천지의 창조주를 저는 믿나이다.',
+          '그 외아들 우리 주 예수 그리스도님',
+          '<고개를 깊이 숙이며> 성령으로 인하여 동정 마리아께 잉태되어 나시고',
+          '본시오 빌라도 통치 아래서 고난을 받으시고',
+          '십자가에 못 박혀 돌아가시고 묻히셨으며',
+          '저승에 가시어 사흗날에 죽은 이들 가운데서 부활하시고',
+          '하늘에 올라 전능하신 천주 성부 오른편에 앉으시며',
+          '그리로부터 산 이와 죽은 이를 심판하러 오시리라 믿나이다.',
+          '성령을 믿으며',
+          '거룩하고 보편된 교회와 모든 성인의 통공을 믿으며',
+          '죄의 용서와 육신의 부활을 믿으며',
+          '영원한 삶을 믿나이다. 아멘.'
+        ].join('\n')
+      },
+      {
+        id: 'angelus',
+        title: '삼종 기도',
+        category: '주요 기도',
+        text: [
+          '○ 주님의 천사가 마리아께 아뢰니',
+          '● 성령으로 잉태하셨나이다. [성모송]',
+          '○ “주님의 종이오니',
+          '● 그대로 제게 이루어지소서!” [성모송]',
+          '○ 이에 말씀이 사람이 되시어',
+          '● 저희 가운데 계시나이다. [성모송]',
+          '',
+          '○ 천주의 성모님, 저희를 위하여 빌어주시어',
+          '● 그리스도께서 약속하신 영원한 생명을 얻게 하소서.',
+          '',
+          '╋ 기도합시다.',
+          '하느님, 천사의 아룀으로 성자께서 사람이 되심을 알았으니',
+          '성자의 수난과 십자가로 부활의 영광에 이르는 은총을 저희에게 내려 주소서.',
+          '우리 주 그리스도를 통하여 비나이다. ◎ 아멘.'
+        ].join('\n')
+      },
+      {
+        id: 'meal-after',
+        title: '식사 후 기도',
+        category: '주요 기도',
+        text: [
+          '╋ 전능하신 하느님,',
+          '저희에게 베풀어 주신 모든 은혜에 감사드리나이다.',
+          '◎ 아멘.',
+          '╋ 주님의 이름은 찬미를 받으소서.',
+          '◎ 이제와 영원히 받으소서.',
+          '╋ 세상을 떠난 모든 이가',
+          '◎ 하느님의 자비로 평화의 안식을 얻게 하소서. 아멘.'
+        ].join('\n')
+      },
+      {
+        id: 'salve-regina',
+        title: '성모 찬송 & 구원의 기도(구원송)',
+        category: '성모·묵주기도',
+        text: [
+          '[구원의 기도 (구원송)]',
+          '예수님, 저희 죄를 용서하시며 저희를 지옥불에서 구하시고',
+          '연옥 영혼을 돌보시되 가장 버림받은 영혼을 돌보소서.',
+          '',
+          '[성모 찬송]',
+          '○ 모후이시며 사랑이 넘친 어머니, 우리의 생명, 기쁨, 희망이시여,',
+          '● 당신 우러러 하와의 그 자손들이 눈물을 흘리며 부르짖나이다. 슬픔의 골짜기에서.',
+          '○ 우리들의 보호자 성모님, 불쌍한 저희를, 인자로운 눈으로 굽어보소서.',
+          '● 귀양살이 끝날 때에 당신의 아들 우리 주 예수님 뵙게 하소서.',
+          '너그러우시고, 자애로우시며, 오! 아름다우신 동정 마리아님.',
+          '○ 천주의 성모님, 저희를 위하여 빌어 주시어,',
+          '● 그리스도께서 약속하신 영원한 생명을 얻게 하소서.',
+          '',
+          '╋ 기도합시다.',
+          '하느님, 외아드님이 삶과 죽음과 부활로써 저희에게 영원한 구원을 마련해 주셨나이다.'
+        ].join('\n')
+      },
+      {
+        id: 'peace-francis',
+        title: '성 프란치스코의 평화의 기도',
+        category: '여러 가지 기도',
+        text: [
+          '주님, 저를 당신의 도구로 써 주소서.',
+          '미움이 있는 곳에 사랑을,',
+          '다툼이 있는 곳에 용서를,',
+          '분열이 있는 곳에 일치를,',
+          '의혹이 있는 곳에 신앙을,',
+          '그릇됨이 있는 곳에 진리를,',
+          '절망이 있는 곳에 희망을,',
+          '어두움에 빛을,',
+          '슬픔이 있는 곳에 기쁨을 가져오는 자 되게 하소서.',
+          '',
+          '위로받기보다는 위로하고,',
+          '이해받기보다는 이해하며,',
+          '사랑받기보다는 사랑하게 하여 주소서.',
+          '우리는 줌으로써 받고,',
+          '용서함으로써 용서받으며,',
+          '자기를 버리고 죽음으로써 영생을 얻기 때문입니다. 아멘.'
+        ].join('\n')
+      },
+      {
+        id: 'nicene-creed',
+        title: '니케아-콘스탄티노폴리스 신경',
+        category: '주요 기도',
+        text: [
+          '╋ 한 분이신 하느님을 ◎ 저는 믿나이다.',
+          '전능하신 아버지, 하늘과 땅과 유형무형한 만물의 창조주를 믿나이다.',
+          '또한 한 분이신 주 예수 그리스도, 하느님의 외아들 영원으로부터 성부에게서 나신 분을 믿나이다.',
+          '하느님에게서 나신 하느님, 빛에서 나신 빛 참 하느님에게서 나신 참 하느님으로서, 창조되지 않고 나시어 성부와 한 본체로서 만물을 창조하셨음을 믿나이다.',
+          '성자께서는 저희 인간을 위하여, 저희 구원을 위하여 하늘에서 내려오셨음을 믿나이다.',
+          '<모두 고개를 깊이 숙인다> 또한 성령으로 인하여 동정 마리아에게서 육신을 취하시어 사람이 되셨음을 믿나이다.',
+          '본시오 빌라도 통치 아래서 저희를 위하여 십자가에 못박혀 수난하고 묻히셨으며 성서 말씀대로 사흗날에 부활하시어 하늘에 올라 성부 오른편에 앉아계심을 믿나이다.',
+          '그분께서는 산 이와 죽은 이를 심판하러 영광 속에 다시 오시리니 그분의 나라는 끝이 없으리이다.',
+          '또한 주님이시며 생명을 주시는 성령을 믿나이다. 성령께서는 성부와 성자에게서 발하시고 성부와 성자와 더불어 영광과 흠숭을 받으시며 예언자들을 통하여 말씀하셨나이다.',
+          '하나이고 거룩하고 보편되며 사도로부터 이어오는 교회를 믿나이다.',
+          '죄를 씻는 유일한 세례를 믿으며 죽은 이들의 부활과 내세의 삶을 기다리나이다. 아멘.'
+        ].join('\n')
+      },
+      {
+        id: 'reflection-contrition',
+        title: '반성 기도 · 고백 기도 · 통회 기도',
+        category: '주요 기도',
+        text: [
+          '[반성 기도]',
+          '주님, 오늘 생각과 말과 행위로 지은 죄와 의무를 소홀히 한 죄를 자세히 살피고 그 가운데 버릇이 된 죄를 깨닫게 하소서. 아멘.',
+          '',
+          '[고백 기도]',
+          '전능하신 하느님과 형제들에게 고백하오니 생각과 말과 행위로 죄를 많이 지었으며 자주 의무를 소홀히 하였나이다.',
+          '<가슴을 치며> 제 탓이요, 제 탓이요, 저의 큰 탓이옵니다.',
+          '그러므로 간절히 바라오니 평생 동정이신 성모 마리아와 모든 천사와 성인과 형제들은 저를 위하여 하느님께 빌어 주소서.',
+          '╋ 전능하신 하느님, 저희에게 자비를 베푸시어 죄를 용서하시고 영원한 생명으로 이끌어 주소서. ◎ 아멘.',
+          '',
+          '[통회 기도]',
+          '하느님, 제가 죄를 지어 참으로 사랑받으셔야 할 하느님의 마음을 아프게 하였기에 악을 저지르고 선을 멀리한 모든 잘못을 진심으로 뉘우치나이다.',
+          '하느님의 은총으로 속죄하고 다시는 죄를 짓지 않으며 죄지을 기회를 피하기로 굳게 다짐하오니 우리 구세주 예수 그리스도의 수난 공로를 보시고 저에게 자비를 베풀어 주소서. 아멘.'
+        ].join('\n')
+      },
+      {
+        id: 'regina-caeli',
+        title: '부활 삼종 기도 (주님 부활~성령 강림)',
+        category: '주요 기도',
+        text: [
+          '○ 하늘의 모후님, 기뻐하소서. 알렐루야.',
+          '● 태중에 모시던 아드님께서, 알렐루야.',
+          '○ 말씀하신 대로 부활하셨나이다. 알렐루야.',
+          '● 저희를 위하여 하느님께 빌어 주소서. 알렐루야.',
+          '○ 동정 마리아님, 기뻐하시며 즐거워하소서. 알렐루야.',
+          '● 주님께서 참으로 부활하셨나이다. 알렐루야.',
+          '',
+          '╋ 기도합시다.',
+          '하느님, 성자 우리 주 예수 그리스도의 부활로 온 세상을 기쁘게 하셨으니',
+          '성자의 어머니 동정 마리아의 도움으로 영생의 즐거움을 얻게 하소서.',
+          '우리 주 그리스도를 통하여 비나이다. ◎ 아멘.'
+        ].join('\n')
+      },
+      {
+        id: 'meal-before',
+        title: '식사 전 기도',
+        category: '주요 기도',
+        text: [
+          '╋ 주님, 은혜로이 내려 주신 이 음식과 저희에게 강복하소서.',
+          '우리 주 그리스도를 통하여 비나이다. ◎ 아멘.'
+        ].join('\n')
+      },
+      {
+        id: 'rosary-mysteries',
+        title: '묵주 기도 (4가지 신비 & 바치는 방법)',
+        category: '성모·묵주기도',
+        text: [
+          '[묵주기도 바치는 순서]',
+          '1. 십자가를 잡고 성호경 → 사도신경',
+          '2. 큰 알에서 주님의 기도 1번 → 작은 알 3개에서 성모송 각 1번 → 영광송(·구원송)',
+          '3. 각 단의 신비를 묵상하며 주님의 기도 1번 → 성모송 10번 → 영광송·구원송 (1단~5단 반복)',
+          '4. 5단을 마친 뒤 성모 찬송과 성호경으로 마칩니다.',
+          '',
+          '[환희의 신비 (월·토)]',
+          '1단 마리아께서 예수님을 잉태하심을 묵상합시다.',
+          '2단 마리아께서 엘리사벳을 찾아보심을 묵상합시다.',
+          '3단 마리아께서 예수님을 낳으심을 묵상합시다.',
+          '4단 마리아께서 예수님을 성전에 바치심을 묵상합시다.',
+          '5단 마리아께서 잃으셨던 예수님을 성전에서 찾으심을 묵상합시다.',
+          '',
+          '[빛의 신비 (목)]',
+          '1단 예수님께서 세례 받으심을 묵상합시다.',
+          '2단 예수님께서 카나에서 첫 기적을 행하심을 묵상합시다.',
+          '3단 예수님께서 하느님 나라를 선포하심을 묵상합시다.',
+          '4단 예수님께서 거룩하게 변모하심을 묵상합시다.',
+          '5단 예수님께서 성체성사를 세우심을 묵상합시다.',
+          '',
+          '[고통의 신비 (화·금)]',
+          '1단 예수님께서 우리를 위하여 피땀 흘리심을 묵상합시다.',
+          '2단 예수님께서 우리를 위하여 매 맞으심을 묵상합시다.',
+          '3단 예수님께서 우리를 위하여 가시관 쓰심을 묵상합시다.',
+          '4단 예수님께서 우리를 위하여 십자가 지심을 묵상합시다.',
+          '5단 예수님께서 우리를 위하여 십자가에 못 박혀 돌아가심을 묵상합시다.',
+          '',
+          '[영광의 신비 (수·일)]',
+          '1단 예수님께서 부활하심을 묵상합시다.',
+          '2단 예수님께서 승천하심을 묵상합시다.',
+          '3단 예수님께서 성령을 보내심을 묵상합시다.',
+          '4단 예수님께서 마리아를 하늘에 불러올리심을 묵상합시다.',
+          '5단 예수님께서 마리아께 천상 모후의 관을 씌우심을 묵상합시다.'
+        ].join('\n')
+      },
+      {
+        id: 'small-community',
+        title: '소공동체 기도 (교송)',
+        category: '여러 가지 기도',
+        text: [
+          '○ 하느님 아버지, 저희를 불러모아 주시니 감사드립니다.',
+          '주님의 이름으로 저희가 모였사오니 여기 모인 모든 이들과 이 가정에 강복하여 주십시오.',
+          '● 주님, 저희는 오늘 소공동체 모임에 모여 열심히 기도하고 부지런히 공부하며 이웃 사랑을 실천하려 합니다.',
+          '○ 주님께 청하오니 저희와 함께 하시어 엠마오 제자들에게 하신 것같이 저희에게도 이루어 주십시오.',
+          '● 당신의 말씀을 들을 때마다 저희의 마음이 뜨거워지고 빵을 나누듯이 나눔의 생활을 할 때마다 저희의 영적 눈이 밝아져 저희와 함께 계신 주님을 알아 뵙게 하여 주십시오.',
+          '○ 문을 닫아걸고 무력함과 두려움에 떨던 제자들에게 성령을 보내 주신 주님, 저희에게도 성령을 보내 주시어 기쁨과 확신에 넘쳐 주님을 전파하며 주님을 위하여 고통을 받는 것도 기쁨으로 알게 하여 주십시오.',
+          '● 그리하여 모두가 한 마음 한 뜻으로 하느님께 영광과 찬미를 드리며 이웃 사랑을 실천하여 아버지의 뜻이 하늘에서와 같이 땅에서도 이루어지게 하여 주십시오.',
+          '◎ 우리 주 그리스도를 통하여 비나이다. 아멘.'
+        ].join('\n')
+      }
+    ];
+
+    const STORAGE_KEY = 'catholic_prayer_yeondo_v1';
+    const CATEGORIES = ['전체', '★ 즐겨찾기', '연도(위령기도)', '주요 기도', '성모·묵주기도', '여러 가지 기도', '나의 기도문'];
+
+    function getDefaultState() {
+      return {
+        theme: 'paper', // 'paper' | 'night'
+        fontSize: 2, // 1..4
+        category: '전체',
+        search: '',
+        selectedId: 'yeondo-ps129',
+        deceasedName: '',
+        favorites: ['yeondo-ps129', 'basic-core'],
+        customPrayers: []
+      };
+    }
+
+    let state = loadState();
+    let editingCustomId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return Object.assign(getDefaultState(), JSON.parse(raw));
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function getAllPrayers() {
+      return [...(state.customPrayers || []), ...BUILTIN_PRAYERS];
+    }
+
+    // =========================================================================
+    // 2. RENDERING
+    // =========================================================================
+    function renderAll() {
+      renderAppearance();
+      renderCategories();
+      renderPrayerList();
+      renderReader();
+    }
+
+    function renderAppearance() {
+      document.body.classList.toggle('theme-paper', state.theme === 'paper');
+      document.body.classList.toggle('theme-night', state.theme === 'night');
+      document.getElementById('themeToggleBtn').textContent = state.theme === 'paper' ? '🌙 야간 모드' : '☀ 밝은 모드';
+
+      document.querySelectorAll('.size-btn').forEach(btn => {
+        const active = Number(btn.dataset.size) === state.fontSize;
+        btn.className = `size-btn px-2 py-1 rounded-md transition ${
+          active ? 'bg-[#6B2D38] text-white font-bold shadow-sm' : 'muted-text hover:opacity-80'
+        }`;
+      });
+    }
+
+    function renderCategories() {
+      document.getElementById('categoryFilterBar').innerHTML = CATEGORIES.map(cat => {
+        const active = state.category === cat;
+        return `
+          <button type="button" data-cat="${cat}" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            active ? 'bg-[#6B2D38] text-white border-[#6B2D38]' : 'card-surface muted-text hover:opacity-80'
+          }">${cat}</button>
+        `;
+      }).join('');
+    }
+
+    function getFilteredPrayers() {
+      const all = getAllPrayers();
+      const q = (state.search || '').trim().toLowerCase();
+      return all.filter(p => {
+        let matchCat = true;
+        if (state.category === '★ 즐겨찾기') matchCat = (state.favorites || []).includes(p.id);
+        else if (state.category !== '전체') matchCat = p.category === state.category;
+        const matchSearch = !q || p.title.toLowerCase().includes(q) || p.text.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+    }
+
+    function renderPrayerList() {
+      const list = getFilteredPrayers();
+      const el = document.getElementById('prayerListContainer');
+      if (list.length === 0) {
+        el.innerHTML = `<div class="card-surface border rounded-xl p-5 text-center text-xs muted-text">조건에 맞는 기도문이 없습니다.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(p => {
+        const active = p.id === state.selectedId;
+        const isFav = (state.favorites || []).includes(p.id);
+        return `
+          <button type="button" data-select-prayer="${p.id}" class="select-prayer-btn w-full text-left p-3 rounded-xl border transition ${
+            active ? 'bg-[#6B2D38] text-white border-[#6B2D38] shadow-sm' : 'card-surface hover:border-[#6B2D38]/50'
+          }">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-semibold ${active ? 'text-rose-100' : 'text-[#8B3A48]'}">${escapeHtml(p.category)}</span>
+              <span>${isFav ? '★' : ''}</span>
+            </div>
+            <div class="font-bold text-sm leading-snug">${escapeHtml(p.title)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function formatPrayerLines(rawText, deceasedName) {
+      const nameToUse = (deceasedName || '').trim() || '(아무)';
+      const resolved = rawText.replace(/\{NAME\}/g, nameToUse);
+      const sizeClass = `prayer-size-${state.fontSize}`;
+      return resolved.split('\n').map(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return '<div class="h-3"></div>';
+        if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+          return `<div class="text-xs font-bold uppercase tracking-wide text-[#8B3A48] pt-2">${escapeHtml(trimmed)}</div>`;
+        }
+        if (trimmed.startsWith('○') || trimmed.startsWith('●') || trimmed.startsWith('◎') || trimmed.startsWith('╋')) {
+          const symbol = trimmed[0];
+          const body = trimmed.slice(1).trim();
+          let badgeCls = 'bg-[#6B2D38] text-white';
+          if (symbol === '●') badgeCls = 'bg-stone-600 text-white';
+          else if (symbol === '◎') badgeCls = 'bg-[#B4833E] text-white';
+          else if (symbol === '╋') badgeCls = 'bg-amber-800 text-white';
+          return `
+            <div class="flex items-start gap-2.5 ${sizeClass}">
+              <span class="shrink-0 w-6 h-6 mt-1 rounded-full ${badgeCls} flex items-center justify-center text-xs font-bold">${symbol}</span>
+              <p class="font-serif-kr flex-1">${escapeHtml(body)}</p>
+            </div>
+          `;
+        }
+        return `<p class="font-serif-kr ${sizeClass}">${escapeHtml(trimmed)}</p>`;
+      }).join('');
+    }
+
+    function renderReader() {
+      const all = getAllPrayers();
+      const prayer = all.find(p => p.id === state.selectedId) || all[0];
+      const card = document.getElementById('prayerReaderCard');
+      if (!prayer) {
+        card.innerHTML = `<div class="text-center py-10 muted-text text-sm">기도문을 선택해 주세요.</div>`;
+        return;
+      }
+
+      const isFav = (state.favorites || []).includes(prayer.id);
+      const isCustom = !!prayer.isCustom;
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-stone-200/40">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full muted-surface border text-xs font-semibold mb-1.5">${escapeHtml(prayer.category)}</span>
+            <h2 class="text-xl sm:text-2xl font-bold font-serif-kr">${escapeHtml(prayer.title)}</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="toggleFavBtn" class="px-3 py-1.5 rounded-xl border muted-surface text-xs font-semibold transition">
+              ${isFav ? '★ 즐겨찾기됨' : '☆ 즐겨찾기'}
+            </button>
+            <button type="button" id="copyPrayerTextBtn" class="px-3 py-1.5 rounded-xl border muted-surface text-xs font-semibold transition">
+              📋 복사
+            </button>
+            ${isCustom ? `
+              <button type="button" id="editCustomPrayerBtn" class="px-2.5 py-1.5 rounded-xl border muted-surface text-xs font-semibold">수정</button>
+              <button type="button" id="deleteCustomPrayerBtn" class="px-2.5 py-1.5 rounded-xl border border-red-300 text-red-600 text-xs font-semibold">삭제</button>
+            ` : ''}
+          </div>
+        </div>
+
+        ${prayer.isYeondo ? `
+          <div class="muted-surface border rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <label class="flex items-center gap-2 text-xs font-semibold flex-1 min-w-[200px]">
+              <span class="whitespace-nowrap">고인 성명·세례명:</span>
+              <input type="text" id="deceasedNameInput" value="${escapeHtml(state.deceasedName)}" placeholder="예: 홍길동 요한 (입력 시 기도문에 자동 반영)" class="flex-1 px-2.5 py-1.5 rounded-lg border card-surface text-xs font-normal focus:outline-none" />
+            </label>
+          </div>
+        ` : ''}
+
+        <div class="space-y-2.5">
+          ${formatPrayerLines(prayer.text, state.deceasedName)}
+        </div>
+      `;
+
+      document.getElementById('toggleFavBtn').addEventListener('click', () => {
+        state.favorites = state.favorites || [];
+        if (state.favorites.includes(prayer.id)) {
+          state.favorites = state.favorites.filter(id => id !== prayer.id);
+        } else {
+          state.favorites.push(prayer.id);
+        }
+        saveState(); renderPrayerList(); renderReader();
+      });
+
+      document.getElementById('copyPrayerTextBtn').addEventListener('click', () => {
+        const nameToUse = (state.deceasedName || '').trim() || '(아무)';
+        const fullText = `${prayer.title}\n\n${prayer.text.replace(/\{NAME\}/g, nameToUse)}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullText).then(() => showToast('기도문을 복사했습니다.')).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = fullText; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); showToast('기도문을 복사했습니다.'); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+
+      const decInp = document.getElementById('deceasedNameInput');
+      if (decInp) {
+        decInp.addEventListener('input', e => {
+          state.deceasedName = e.target.value;
+          saveState();
+          // Re-render only body lines smoothly without losing input focus
+          const bodyContainer = card.querySelector('.space-y-2\\.5');
+          if (bodyContainer) bodyContainer.innerHTML = formatPrayerLines(prayer.text, state.deceasedName);
+        });
+      }
+
+      if (isCustom) {
+        document.getElementById('editCustomPrayerBtn').addEventListener('click', () => {
+          editingCustomId = prayer.id;
+          document.getElementById('prayerModalTitle').textContent = '기도문 수정';
+          document.getElementById('modalPrayerTitle').value = prayer.title;
+          document.getElementById('modalPrayerCategory').value = prayer.category;
+          document.getElementById('modalPrayerBody').value = prayer.text;
+          document.getElementById('prayerModal').classList.remove('hidden');
+        });
+        document.getElementById('deleteCustomPrayerBtn').addEventListener('click', () => {
+          state.customPrayers = (state.customPrayers || []).filter(p => p.id !== prayer.id);
+          state.selectedId = BUILTIN_PRAYERS[0].id;
+          saveState(); renderAll();
+          showToast('추가한 기도문을 삭제했습니다.');
+        });
+      }
+    }
+
+    // =========================================================================
+    // 3. EVENT LISTENERS
+    // =========================================================================
+    document.querySelectorAll('.size-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.fontSize = Number(btn.dataset.size);
+        saveState(); renderAppearance(); renderReader();
+      });
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'paper' ? 'night' : 'paper';
+      saveState(); renderAppearance();
+    });
+
+    document.getElementById('categoryFilterBar').addEventListener('click', e => {
+      const btn = e.target.closest('.cat-btn');
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      saveState(); renderCategories(); renderPrayerList();
+    });
+
+    document.getElementById('prayerSearchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderPrayerList();
+    });
+
+    document.getElementById('prayerListContainer').addEventListener('click', e => {
+      const btn = e.target.closest('.select-prayer-btn');
+      if (!btn) return;
+      state.selectedId = btn.dataset.selectPrayer;
+      saveState(); renderPrayerList(); renderReader();
+    });
+
+    // Add / Edit Prayer Modal
+    document.getElementById('openAddPrayerBtn').addEventListener('click', () => {
+      editingCustomId = null;
+      document.getElementById('prayerModalTitle').textContent = '새 기도문 추가';
+      document.getElementById('modalPrayerTitle').value = '';
+      document.getElementById('modalPrayerCategory').value = '나의 기도문';
+      document.getElementById('modalPrayerBody').value = '';
+      document.getElementById('prayerModal').classList.remove('hidden');
+    });
+    ['closePrayerModalBtn', 'cancelPrayerModalBtn'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => {
+        document.getElementById('prayerModal').classList.add('hidden');
+      });
+    });
+    document.getElementById('savePrayerModalBtn').addEventListener('click', () => {
+      const title = document.getElementById('modalPrayerTitle').value.trim();
+      const category = document.getElementById('modalPrayerCategory').value;
+      const text = document.getElementById('modalPrayerBody').value.trim();
+      if (!title || !text) {
+        showToast('기도문 제목과 내용을 모두 입력해 주세요.');
+        return;
+      }
+      state.customPrayers = state.customPrayers || [];
+      if (editingCustomId) {
+        const target = state.customPrayers.find(p => p.id === editingCustomId);
+        if (target) { target.title = title; target.category = category; target.text = text; }
+        showToast('기도문이 수정되었습니다.');
+      } else {
+        const newId = 'cp_' + Date.now();
+        state.customPrayers.unshift({ id: newId, title, category, text, isCustom: true });
+        state.selectedId = newId;
+        showToast('새 기도문이 추가되었습니다.');
+      }
+      saveState();
+      document.getElementById('prayerModal').classList.add('hidden');
+      renderAll();
+    });
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
