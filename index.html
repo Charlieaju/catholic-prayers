@@ -899,6 +899,10 @@
     }
 
     function renderAll() {
+      const searchInp = document.getElementById('prayerSearchInput');
+      if (searchInp && searchInp.value !== (state.search || '')) {
+        searchInp.value = state.search || '';
+      }
       renderAppearance();
       renderTodayLiturgical();
       renderCategories();
@@ -1130,7 +1134,14 @@
       const btn = e.target.closest('.cat-btn');
       if (!btn) return;
       state.category = btn.dataset.cat;
-      saveState(); renderCategories(); renderPrayerList();
+      state.search = '';
+      const searchInp = document.getElementById('prayerSearchInput');
+      if (searchInp) searchInp.value = '';
+      const list = getFilteredPrayers();
+      if (list.length > 0 && !list.some(p => p.id === state.selectedId)) {
+        state.selectedId = list[0].id;
+      }
+      saveState(); renderCategories(); renderPrayerList(); renderReader();
     });
 
     function handleSearchUpdate() {
@@ -1159,6 +1170,9 @@
       if (!btn) return;
       state.selectedId = btn.dataset.selectPrayer;
       saveState(); renderPrayerList(); renderReader();
+      if (window.innerWidth < 768) {
+        document.getElementById('prayerReaderCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
 
     // Add / Edit Prayer Modal
@@ -1355,12 +1369,12 @@
       handle.addEventListener('pointermove', e => {
         if (dragStartY === null) return;
         const dy = e.clientY - dragStartY;
-        if (dy < -24 && !isHeaderCollapsed) {
+        if (dy < -20 && !isHeaderCollapsed) {
           isHeaderCollapsed = true;
           dragged = true;
           dragStartY = null;
           updateHeaderToggleUI();
-        } else if (dy > 24 && isHeaderCollapsed) {
+        } else if (dy > 20 && isHeaderCollapsed) {
           isHeaderCollapsed = false;
           dragged = true;
           dragStartY = null;
@@ -1369,7 +1383,8 @@
       });
       handle.addEventListener('pointerup', () => { dragStartY = null; });
       handle.addEventListener('pointercancel', () => { dragStartY = null; });
-      handle.addEventListener('click', () => {
+      handle.addEventListener('click', e => {
+        e.preventDefault();
         if (dragged) { dragged = false; return; }
         isHeaderCollapsed = !isHeaderCollapsed;
         updateHeaderToggleUI();
