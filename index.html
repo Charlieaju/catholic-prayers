@@ -28,6 +28,31 @@
     .prayer-size-2 { font-size: 1.18rem; line-height: 1.85; }
     .prayer-size-3 { font-size: 1.38rem; line-height: 1.95; }
     .prayer-size-4 { font-size: 1.6rem; line-height: 2.0; }
+
+    /* Interactive Rosary styles */
+    @keyframes rosaryPulse {
+      0%, 100% { filter: drop-shadow(0 0 0 rgba(180, 131, 62, 0.25)); }
+      50% { filter: drop-shadow(0 0 6px rgba(180, 131, 62, 0.85)); }
+    }
+    .rosary-bead { cursor: pointer; transition: transform 0.15s ease, fill 0.2s ease, stroke 0.2s ease; transform-box: fill-box; transform-origin: center; }
+    .rosary-bead:hover { transform: scale(1.18); }
+    .rosary-bead-current { animation: rosaryPulse 1.8s ease-in-out infinite; }
+    .theme-paper .rosary-surface { background-color: #FAF6F0; border-color: #E7D9C8; }
+    .theme-night .rosary-surface { background-color: #1F1F24; border-color: #3F3F46; }
+    .theme-paper .rosary-cord { stroke: #C8B6A2; }
+    .theme-night .rosary-cord { stroke: #52525B; }
+    .theme-paper .rosary-bead-pending { fill: #FFFFFF; stroke: #B6A491; }
+    .theme-night .rosary-bead-pending { fill: #27272A; stroke: #71717A; }
+    .theme-paper .rosary-bead-done { fill: #6B2D38; stroke: #522029; }
+    .theme-night .rosary-bead-done { fill: #D4A359; stroke: #B4833E; }
+    .theme-paper .rosary-bead-active { fill: #B4833E; stroke: #6B2D38; }
+    .theme-night .rosary-bead-active { fill: #FDE68A; stroke: #D4A359; }
+    .theme-paper .rosary-cross-pending { fill: #8C735B; }
+    .theme-night .rosary-cross-pending { fill: #A1A1AA; }
+    .theme-paper .rosary-cross-done { fill: #6B2D38; }
+    .theme-night .rosary-cross-done { fill: #D4A359; }
+    .theme-paper .rosary-cross-active { fill: #B4833E; }
+    .theme-night .rosary-cross-active { fill: #FDE68A; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col theme-paper">
@@ -739,6 +764,87 @@
       }
     ];
 
+    const ROSARY_MYSTERIES = {
+      joyful: {
+        id: 'joyful',
+        name: '환희의 신비',
+        days: '월·토',
+        decades: [
+          '마리아께서 예수님을 잉태하심을 묵상합시다.',
+          '마리아께서 엘리사벳을 찾아보심을 묵상합시다.',
+          '마리아께서 예수님을 낳으심을 묵상합시다.',
+          '마리아께서 예수님을 성전에 바치심을 묵상합시다.',
+          '마리아께서 잃으셨던 예수님을 성전에서 찾으심을 묵상합시다.'
+        ]
+      },
+      luminous: {
+        id: 'luminous',
+        name: '빛의 신비',
+        days: '목',
+        decades: [
+          '예수님께서 세례 받으심을 묵상합시다.',
+          '예수님께서 카나에서 첫 기적을 행하심을 묵상합시다.',
+          '예수님께서 하느님 나라를 선포하심을 묵상합시다.',
+          '예수님께서 거룩하게 변모하심을 묵상합시다.',
+          '예수님께서 성체성사를 세우심을 묵상합시다.'
+        ]
+      },
+      sorrowful: {
+        id: 'sorrowful',
+        name: '고통의 신비',
+        days: '화·금',
+        decades: [
+          '예수님께서 우리를 위하여 피땀 흘리심을 묵상합시다.',
+          '예수님께서 우리를 위하여 매 맞으심을 묵상합시다.',
+          '예수님께서 우리를 위하여 가시관 쓰심을 묵상합시다.',
+          '예수님께서 우리를 위하여 십자가 지심을 묵상합시다.',
+          '예수님께서 우리를 위하여 십자가에 못 박혀 돌아가심을 묵상합시다.'
+        ]
+      },
+      glorious: {
+        id: 'glorious',
+        name: '영광의 신비',
+        days: '수·일',
+        decades: [
+          '예수님께서 부활하심을 묵상합시다.',
+          '예수님께서 승천하심을 묵상합시다.',
+          '예수님께서 성령을 보내심을 묵상합시다.',
+          '예수님께서 마리아를 하늘에 불러올리심을 묵상합시다.',
+          '예수님께서 마리아께 천상 모후의 관을 씌우심을 묵상합시다.'
+        ]
+      }
+    };
+
+    function getTodayMysteryKey() {
+      const dow = new Date().getDay(); // 0=일, 1=월, 2=화, 3=수, 4=목, 5=금, 6=토
+      if (dow === 1 || dow === 6) return 'joyful';
+      if (dow === 4) return 'luminous';
+      if (dow === 2 || dow === 5) return 'sorrowful';
+      return 'glorious';
+    }
+
+    function buildRosarySteps(mysteryKey) {
+      const m = ROSARY_MYSTERIES[mysteryKey] || ROSARY_MYSTERIES.glorious;
+      const steps = [
+        { bead: 'cross', label: '시작 · 십자가', prayer: '성호경 · 사도신경', decade: 0, meditation: '십자가를 잡고 성호경을 그은 뒤 사도신경을 바칩니다.' },
+        { bead: 'intro-big', label: '시작 · 큰 알', prayer: '주님의 기도', decade: 0, meditation: '큰 알을 잡고 주님의 기도를 바칩니다.' },
+        { bead: 'intro-s1', label: '시작 · 작은 알 1/3', prayer: '성모송 (1/3)', decade: 0, meditation: '믿음의 덕을 청하며 성모송을 바칩니다.' },
+        { bead: 'intro-s2', label: '시작 · 작은 알 2/3', prayer: '성모송 (2/3)', decade: 0, meditation: '희망의 덕을 청하며 성모송을 바칩니다.' },
+        { bead: 'intro-s3', label: '시작 · 작은 알 3/3', prayer: '성모송 (3/3)', decade: 0, meditation: '사랑의 덕을 청하며 성모송을 바칩니다.' },
+        { bead: 'medal', label: '방패 · 시작 마침', prayer: '영광송 · 구원송', decade: 0, meditation: '영광송을 바친 뒤 1단을 시작합니다.' }
+      ];
+      for (let d = 1; d <= 5; d++) {
+        const med = m.decades[d - 1];
+        steps.push({ bead: `d${d}-big`, label: `${d}단 · 큰 알`, prayer: `주님의 기도`, decade: d, meditation: `${d}단 ${med}` });
+        for (let h = 1; h <= 10; h++) {
+          steps.push({ bead: `d${d}-s${h}`, label: `${d}단 · 작은 알 ${h}/10`, prayer: `성모송 (${h}/10)`, decade: d, meditation: `${d}단 ${med}` });
+        }
+        steps.push({ bead: `d${d}-end`, label: `${d}단 마침`, prayer: '영광송 · 구원송', decade: d, meditation: `${d}단을 마치며 영광송과 구원송을 바칩니다.` });
+      }
+      steps.push({ bead: 'closing', label: '마침 · 방패', prayer: '성모 찬송 · 마침 성호경', decade: 6, meditation: '5단을 모두 마쳤습니다. 성모 찬송과 성호경으로 마무리합니다.' });
+      return steps;
+    }
+
     const STORAGE_KEY = 'catholic_prayer_yeondo_v1';
     /*EMBEDDED_START*/const EMBEDDED_CUSTOM_PRAYERS = [];/*EMBEDDED_END*/
     const CATEGORIES = ['전체', '★ 즐겨찾기', '연도(위령기도)', '십자가의 길', '성월 기도', '주요 기도', '성모·묵주기도', '여러 가지 기도', '나의 기도문'];
@@ -752,7 +858,12 @@
         selectedId: 'yeondo-ps129',
         deceasedName: '',
         favorites: ['yeondo-ps129', 'basic-core'],
-        customPrayers: []
+        customPrayers: [],
+        rosary: {
+          mysteryKey: getTodayMysteryKey(),
+          stepIdx: 0,
+          completed: false
+        }
       };
     }
     let isHeaderCollapsed = false;
@@ -763,7 +874,13 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return Object.assign(getDefaultState(), JSON.parse(raw));
+        if (raw) {
+          const parsed = Object.assign(getDefaultState(), JSON.parse(raw));
+          if (!parsed.rosary || !ROSARY_MYSTERIES[parsed.rosary.mysteryKey]) {
+            parsed.rosary = { mysteryKey: getTodayMysteryKey(), stepIdx: 0, completed: false };
+          }
+          return parsed;
+        }
       } catch (e) {}
       return getDefaultState();
     }
@@ -925,7 +1042,8 @@
 
     function renderCategories() {
       document.getElementById('categoryFilterBar').innerHTML = CATEGORIES.map(cat => {
-        const active = state.category === cat;
+        const isSearching = !!(state.search || '').trim();
+        const active = isSearching ? cat === '전체' : state.category === cat;
         return `
           <button type="button" data-cat="${cat}" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
             active ? 'bg-[#6B2D38] text-white border-[#6B2D38]' : 'card-surface muted-text hover:opacity-80'
@@ -934,32 +1052,44 @@
       }).join('');
     }
 
+    function normalizeForSearch(str) {
+      return String(str || '').normalize('NFC').toLowerCase();
+    }
+
+    function compactForSearch(str) {
+      return normalizeForSearch(str).replace(/[\s·•.,!?'"“”‘’()\[\]{}:;<>\-_/]+/g, '');
+    }
+
     function getFilteredPrayers() {
       const all = getAllPrayers();
-      const qRaw = (state.search || '').trim().toLowerCase();
-      const qCompact = qRaw.replace(/\s+/g, '');
+      const qRaw = normalizeForSearch(state.search).trim();
+      if (!qRaw) {
+        return all.filter(p => {
+          if (state.category === '★ 즐겨찾기') return (state.favorites || []).includes(p.id);
+          if (state.category !== '전체') return p.category === state.category;
+          return true;
+        });
+      }
+      // Search across ALL categories (built-in, embedded shared, and user custom prayers)
+      const tokens = qRaw.split(/\s+/).filter(Boolean);
+      const qCompact = compactForSearch(qRaw);
       return all.filter(p => {
-        let matchCat = true;
-        // When searching by keyword, search across all categories so results are never hidden
-        if (!qRaw) {
-          if (state.category === '★ 즐겨찾기') matchCat = (state.favorites || []).includes(p.id);
-          else if (state.category !== '전체') matchCat = p.category === state.category;
-        }
-        if (!qRaw) return matchCat;
-        const titleLow = p.title.toLowerCase();
-        const textLow = p.text.toLowerCase();
-        const titleCompact = titleLow.replace(/\s+/g, '');
-        const textCompact = textLow.replace(/\s+/g, '');
-        return titleLow.includes(qRaw) || textLow.includes(qRaw) ||
-               titleCompact.includes(qCompact) || textCompact.includes(qCompact);
+        const hayRaw = normalizeForSearch(`${p.title || ''} ${p.category || ''} ${p.text || ''}`);
+        const hayCompact = compactForSearch(`${p.title || ''}${p.category || ''}${p.text || ''}`);
+        const allTokensMatch = tokens.every(tok => {
+          const tokCompact = compactForSearch(tok);
+          return hayRaw.includes(tok) || (tokCompact && hayCompact.includes(tokCompact));
+        });
+        return allTokensMatch || (qCompact && hayCompact.includes(qCompact));
       });
     }
 
     function renderPrayerList() {
       const list = getFilteredPrayers();
       const badge = document.getElementById('searchCountBadge');
+      const qTrim = (state.search || '').trim();
       if (badge) {
-        badge.textContent = (state.search || '').trim() ? `검색 결과 ${list.length}건` : `${list.length}편`;
+        badge.textContent = qTrim ? `전체 검색 ${list.length}건` : `${list.length}편`;
       }
       const clearBtn = document.getElementById('clearSearchBtn');
       if (clearBtn) {
@@ -967,7 +1097,7 @@
       }
       const el = document.getElementById('prayerListContainer');
       if (list.length === 0) {
-        el.innerHTML = `<div class="card-surface border rounded-xl p-5 text-center text-xs muted-text">조건에 맞는 기도문이 없습니다.</div>`;
+        el.innerHTML = `<div class="card-surface border rounded-xl p-5 text-center text-xs muted-text">전체 기도문에서 ‘${escapeHtml(qTrim)}’ 검색 결과가 없습니다.</div>`;
         return;
       }
       el.innerHTML = list.map(p => {
@@ -982,6 +1112,15 @@
               <span>${isFav ? '★' : ''}</span>
             </div>
             <div class="font-bold text-sm leading-snug">${escapeHtml(p.title)}</div>
+            ${qTrim ? (() => {
+              const firstTok = qTrim.split(/\s+/)[0].toLowerCase();
+              const plain = String(p.text || '').replace(/\s+/g, ' ');
+              const idx = plain.toLowerCase().indexOf(firstTok);
+              if (idx < 0) return '';
+              const start = Math.max(0, idx - 12);
+              const snippet = (start > 0 ? '…' : '') + plain.slice(start, idx + 28) + (idx + 28 < plain.length ? '…' : '');
+              return `<div class="text-[11px] mt-1 line-clamp-1 ${active ? 'text-rose-100/90' : 'muted-text'}">${escapeHtml(snippet)}</div>`;
+            })() : ''}
           </button>
         `;
       }).join('');
@@ -1013,6 +1152,271 @@
         }
         return `<p class="font-serif-kr ${sizeClass}">${escapeHtml(trimmed)}</p>`;
       }).join('');
+    }
+
+    function renderRosarySvg(steps, currentIdx, isCompleted) {
+      // Arrange 5 decades (50 small beads + 5 divider big beads) around a smooth oval loop
+      const cx = 180, cy = 128, rx = 132, ry = 94;
+      // Map bead id -> step index
+      const idxMap = {};
+      steps.forEach((s, i) => { idxMap[s.bead] = i; });
+
+      function getBeadClass(stepIndex) {
+        if (isCompleted || stepIndex < currentIdx) return 'rosary-bead rosary-bead-done';
+        if (stepIndex === currentIdx) return 'rosary-bead rosary-bead-active rosary-bead-current';
+        return 'rosary-bead rosary-bead-pending';
+      }
+
+      // Loop coordinates starting from bottom center (angle = 90deg = PI/2), going clockwise
+      // Order around loop: d1(10 small) -> d2-big -> d2(10 small) -> d3-big -> d3(10 small) -> d4-big -> d4(10 small) -> d5-big -> d5(10 small) -> back to medal
+      const loopItems = [];
+      for (let d = 1; d <= 5; d++) {
+        // Big bead before each decade (for d=1 we place medal at bottom and d1-big just left of bottom)
+        loopItems.push({ bead: `d${d}-big`, r: 8.5, type: 'big', decade: d });
+        for (let h = 1; h <= 10; h++) {
+          loopItems.push({ bead: `d${d}-s${h}`, r: 5.8, type: 'small', decade: d });
+        }
+      }
+      const total = loopItems.length; // 55
+      const startAngle = Math.PI / 2 + 0.16;
+      const endAngle = Math.PI / 2 + Math.PI * 2 - 0.16;
+      const coords = {};
+      loopItems.forEach((item, i) => {
+        const t = i / (total - 1);
+        const angle = startAngle + t * (endAngle - startAngle);
+        coords[item.bead] = {
+          x: cx + rx * Math.cos(angle),
+          y: cy + ry * Math.sin(angle),
+          ...item
+        };
+      });
+
+      const medalPos = { x: cx, y: cy + ry + 6 };
+      const tailPoints = [
+        { bead: 'intro-s3', x: cx, y: medalPos.y + 24, r: 5.8 },
+        { bead: 'intro-s2', x: cx, y: medalPos.y + 40, r: 5.8 },
+        { bead: 'intro-s1', x: cx, y: medalPos.y + 56, r: 5.8 },
+        { bead: 'intro-big', x: cx, y: medalPos.y + 76, r: 8.5 }
+      ];
+      const crossPos = { x: cx, y: medalPos.y + 106 };
+
+      // Build cord polyline
+      const loopPath = ['M', medalPos.x.toFixed(1), medalPos.y.toFixed(1)];
+      loopItems.forEach(item => {
+        const c = coords[item.bead];
+        loopPath.push('L', c.x.toFixed(1), c.y.toFixed(1));
+      });
+      loopPath.push('L', medalPos.x.toFixed(1), medalPos.y.toFixed(1));
+
+      // Decade labels inside the loop
+      const decadeLabels = [
+        { d: 1, x: 86, y: 182 },
+        { d: 2, x: 78, y: 92 },
+        { d: 3, x: 180, y: 56 },
+        { d: 4, x: 282, y: 92 },
+        { d: 5, x: 274, y: 182 }
+      ];
+
+      const activeStep = steps[Math.min(currentIdx, steps.length - 1)] || steps[0];
+      const crossIdx = idxMap['cross'];
+      const crossCls = (isCompleted || crossIdx < currentIdx)
+        ? 'rosary-bead rosary-cross-done'
+        : (crossIdx === currentIdx ? 'rosary-bead rosary-cross-active rosary-bead-current' : 'rosary-bead rosary-cross-pending');
+      const medalIdx = activeStep.decade === 6 || currentIdx === idxMap['closing'] ? idxMap['closing'] : idxMap['medal'];
+      const medalCls = getBeadClass(medalIdx);
+
+      return `
+        <svg viewBox="0 0 360 360" class="w-full max-w-[340px] mx-auto block select-none" role="img" aria-label="묵주기도 순서 체크 묵주">
+          <!-- Cord -->
+          <path d="${loopPath.join(' ')}" fill="none" class="rosary-cord" stroke-width="2.4" />
+          <line x1="${medalPos.x}" y1="${medalPos.y}" x2="${crossPos.x}" y2="${crossPos.y - 12}" class="rosary-cord" stroke-width="2.4" />
+
+          <!-- Decade numbers inside loop -->
+          ${decadeLabels.map(dl => `
+            <text x="${dl.x}" y="${dl.y}" text-anchor="middle" font-size="11" font-weight="${activeStep.decade === dl.d ? '700' : '500'}"
+              fill="${activeStep.decade === dl.d ? '#B4833E' : '#9C8F82'}">${dl.d}단</text>
+          `).join('')}
+
+          <!-- Center progress counter -->
+          <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" opacity="0.72">
+            ${activeStep.decade >= 1 && activeStep.decade <= 5 ? `${activeStep.decade}단 진행 중` : (isCompleted ? '묵주기도 완료' : (activeStep.decade === 6 ? '마침 기도' : '시작 기도'))}
+          </text>
+          <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.52">
+            ${Math.min(currentIdx + 1, steps.length)} / ${steps.length} 단계
+          </text>
+
+          <!-- Loop beads -->
+          ${loopItems.map(item => {
+            const c = coords[item.bead];
+            const si = idxMap[item.bead];
+            return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${item.r}" stroke-width="${si === currentIdx && !isCompleted ? 2.8 : 1.6}" class="${getBeadClass(si)}" data-rosary-jump="${si}"><title>${escapeHtml(steps[si].label)} · ${escapeHtml(steps[si].prayer)}</title></circle>`;
+          }).join('')}
+
+          <!-- Center Medal (방패) -->
+          <path d="M ${medalPos.x - 10} ${medalPos.y - 8} L ${medalPos.x + 10} ${medalPos.y - 8} L ${medalPos.x + 8} ${medalPos.y + 4} Q ${medalPos.x} ${medalPos.y + 13} ${medalPos.x - 8} ${medalPos.y + 4} Z"
+            stroke-width="1.8" class="${medalCls}" data-rosary-jump="${medalIdx}">
+            <title>방패 · 영광송 / 성모 찬송</title>
+          </path>
+
+          <!-- Tail beads -->
+          ${tailPoints.map(tp => {
+            const si = idxMap[tp.bead];
+            return `<circle cx="${tp.x}" cy="${tp.y}" r="${tp.r}" stroke-width="${si === currentIdx && !isCompleted ? 2.8 : 1.6}" class="${getBeadClass(si)}" data-rosary-jump="${si}"><title>${escapeHtml(steps[si].label)} · ${escapeHtml(steps[si].prayer)}</title></circle>`;
+          }).join('')}
+
+          <!-- Cross (십자가) -->
+          <g class="${crossCls}" data-rosary-jump="${crossIdx}" transform="translate(${crossPos.x}, ${crossPos.y})">
+            <rect x="-3.5" y="-14" width="7" height="30" rx="1.8" />
+            <rect x="-11" y="-7" width="22" height="6.8" rx="1.8" />
+            <title>십자가 · 성호경 · 사도신경</title>
+          </g>
+        </svg>
+      `;
+    }
+
+    function renderRosaryWidgetHtml() {
+      const rState = state.rosary || { mysteryKey: getTodayMysteryKey(), stepIdx: 0, completed: false };
+      const mystery = ROSARY_MYSTERIES[rState.mysteryKey] || ROSARY_MYSTERIES.glorious;
+      const steps = buildRosarySteps(mystery.id);
+      const safeIdx = Math.max(0, Math.min(rState.stepIdx || 0, steps.length - 1));
+      const cur = steps[safeIdx];
+      const pct = rState.completed ? 100 : Math.round(((safeIdx) / (steps.length - 1)) * 100);
+      const todayKey = getTodayMysteryKey();
+
+      return `
+        <section id="rosaryWidgetCard" class="rosary-surface border rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-[#B4833E]">묵주기도 순서 체크</div>
+              <h3 class="text-base sm:text-lg font-bold font-serif-kr">${mystery.name} <span class="text-xs font-normal muted-text">(${mystery.days})</span></h3>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${Object.values(ROSARY_MYSTERIES).map(m => {
+                const isSel = m.id === mystery.id;
+                const isToday = m.id === todayKey;
+                return `<button type="button" data-rosary-mystery="${m.id}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${isSel ? 'bg-[#6B2D38] text-white border-[#6B2D38]' : 'card-surface hover:opacity-80'}">${m.name.replace('의 신비', '')}${isToday ? '·오늘' : ''}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-1.5 rounded-full bg-stone-300/40 overflow-hidden">
+            <div class="h-full bg-[#6B2D38] transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+
+          <!-- Interactive SVG Rosary -->
+          <div class="py-1">
+            ${renderRosarySvg(steps, safeIdx, !!rState.completed)}
+            <p class="text-center text-[11px] muted-text mt-1">묵주 알이나 십자가를 직접 터치해 원하는 순서로 이동할 수 있습니다.</p>
+          </div>
+
+          <!-- Active Step Readout -->
+          <div class="card-surface border rounded-xl p-3.5 text-center space-y-1">
+            ${rState.completed ? `
+              <div class="text-xs font-bold text-[#6B2D38]">5단 봉헌 완료</div>
+              <div class="text-lg font-bold font-serif-kr">묵주기도를 모두 바쳤습니다.</div>
+              <p class="text-xs muted-text">아멘. 필요하시면 ‘처음부터’를 눌러 다시 시작할 수 있습니다.</p>
+            ` : `
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#6B2D38]/10 text-[#6B2D38] text-xs font-bold">
+                ${escapeHtml(cur.label)}
+              </div>
+              <div class="text-xl sm:text-2xl font-bold font-serif-kr pt-0.5">${escapeHtml(cur.prayer)}</div>
+              <p class="text-xs sm:text-sm muted-text leading-relaxed">${escapeHtml(cur.meditation)}</p>
+            `}
+          </div>
+
+          <!-- One-Hand Controls -->
+          <div class="flex items-center gap-2">
+            <button type="button" id="rosaryPrevBtn" class="px-3.5 py-3 rounded-xl border card-surface text-sm font-semibold hover:opacity-80 disabled:opacity-40" ${safeIdx === 0 && !rState.completed ? 'disabled' : ''}>
+              ◂ 이전
+            </button>
+            <button type="button" id="rosaryNextBtn" class="flex-1 py-3 px-4 rounded-xl bg-[#6B2D38] hover:bg-[#522029] text-white text-sm sm:text-base font-bold shadow-sm transition active:scale-[0.98]">
+              ${rState.completed ? '✓ 완료됨 · 처음부터 다시 바치기' : (safeIdx === steps.length - 1 ? '마침 체크하기 ✓' : '다음 알로 ▸')}
+            </button>
+            <button type="button" id="rosaryResetBtn" class="px-3 py-3 rounded-xl border card-surface text-xs font-semibold hover:opacity-80" title="처음으로 초기화">
+              초기화
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindRosaryEvents() {
+      const card = document.getElementById('rosaryWidgetCard');
+      if (!card) return;
+      const rState = state.rosary || (state.rosary = { mysteryKey: getTodayMysteryKey(), stepIdx: 0, completed: false });
+      const steps = buildRosarySteps(rState.mysteryKey);
+
+      function rerenderRosary() {
+        saveState();
+        const wrap = document.getElementById('rosaryWidgetWrap');
+        if (wrap) {
+          wrap.innerHTML = renderRosaryWidgetHtml();
+          bindRosaryEvents();
+        }
+      }
+
+      card.querySelectorAll('[data-rosary-mystery]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rState.mysteryKey = btn.dataset.rosaryMystery;
+          rState.stepIdx = 0;
+          rState.completed = false;
+          rerenderRosary();
+        });
+      });
+
+      card.querySelectorAll('[data-rosary-jump]').forEach(el => {
+        el.addEventListener('click', () => {
+          const targetIdx = Number(el.getAttribute('data-rosary-jump'));
+          if (!Number.isNaN(targetIdx)) {
+            rState.stepIdx = Math.max(0, Math.min(targetIdx, steps.length - 1));
+            rState.completed = false;
+            try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+            rerenderRosary();
+          }
+        });
+      });
+
+      const prevBtn = document.getElementById('rosaryPrevBtn');
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          if (rState.completed) {
+            rState.completed = false;
+            rState.stepIdx = steps.length - 1;
+          } else {
+            rState.stepIdx = Math.max(0, (rState.stepIdx || 0) - 1);
+          }
+          try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+          rerenderRosary();
+        });
+      }
+
+      const nextBtn = document.getElementById('rosaryNextBtn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          if (rState.completed) {
+            rState.stepIdx = 0;
+            rState.completed = false;
+          } else if ((rState.stepIdx || 0) >= steps.length - 1) {
+            rState.completed = true;
+            showToast(`${ROSARY_MYSTERIES[rState.mysteryKey].name} 묵주기도 5단을 마쳤습니다. 아멘.`);
+          } else {
+            rState.stepIdx = (rState.stepIdx || 0) + 1;
+          }
+          try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
+          rerenderRosary();
+        });
+      }
+
+      const resetBtn = document.getElementById('rosaryResetBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          rState.stepIdx = 0;
+          rState.completed = false;
+          showToast('묵주 순서를 처음으로 초기화했습니다.');
+          rerenderRosary();
+        });
+      }
     }
 
     function renderReader() {
@@ -1057,6 +1461,8 @@
           </div>
         ` : ''}
 
+        ${prayer.id === 'rosary-mysteries' ? `<div id="rosaryWidgetWrap">${renderRosaryWidgetHtml()}</div>` : ''}
+
         <div class="space-y-2.5">
           ${formatPrayerLines(prayer.text, state.deceasedName)}
         </div>
@@ -1085,6 +1491,10 @@
           document.body.removeChild(ta);
         }
       });
+
+      if (prayer.id === 'rosary-mysteries') {
+        bindRosaryEvents();
+      }
 
       const decInp = document.getElementById('deceasedNameInput');
       if (decInp) {
@@ -1152,15 +1562,29 @@
         state.selectedId = list[0].id;
         renderReader();
       }
+      renderCategories();
       renderPrayerList();
     }
     const searchInputEl = document.getElementById('prayerSearchInput');
     searchInputEl.addEventListener('input', handleSearchUpdate);
     searchInputEl.addEventListener('compositionend', handleSearchUpdate);
     searchInputEl.addEventListener('search', handleSearchUpdate);
+    searchInputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleSearchUpdate();
+        searchInputEl.blur();
+      }
+    });
     document.getElementById('clearSearchBtn').addEventListener('click', () => {
       searchInputEl.value = '';
       state.search = '';
+      const list = getFilteredPrayers();
+      if (list.length > 0 && !list.some(p => p.id === state.selectedId)) {
+        state.selectedId = list[0].id;
+        renderReader();
+      }
+      renderCategories();
       renderPrayerList();
       searchInputEl.focus();
     });
